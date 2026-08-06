@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel do Barbeiro — Black Beard</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'DM Sans', sans-serif; margin: 0; padding: 0; }
+    body { background: #0d0d0d; color: #f5f5f5; padding: 20px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 650px; background: #171717; padding: 25px; border-radius: 12px; border: 1px solid #262626; margin-top: 20px; }
+    
+    .header-painel { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #262626; padding-bottom: 15px; margin-bottom: 20px; }
+    h1 { font-family: 'Playfair Display', serif; color: #c9a050; font-size: 1.8rem; }
+    
+    .card-agendamento { 
+      background: #222; 
+      padding: 18px; 
+      border-radius: 10px; 
+      margin-bottom: 15px; 
+      border-left: 5px solid #c9a050; 
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    .info-linha { display: flex; justify-content: space-between; border-bottom: 1px solid #2a2a2a; padding-bottom: 6px; }
+    .info-linha:last-of-type { border-bottom: none; }
+    .label { color: #888; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .valor { color: #fff; font-weight: 500; font-size: 1rem; }
+    .valor-destaque { color: #c9a050; font-weight: 700; font-size: 1.05rem; }
+
+    .btn-whats { 
+      background: #25d366; 
+      color: #fff; 
+      text-decoration: none; 
+      display: inline-block; 
+      padding: 10px 14px; 
+      border-radius: 6px; 
+      font-size: 0.9rem; 
+      font-weight: bold; 
+      text-align: center;
+      margin-top: 10px; 
+      transition: background 0.2s;
+    }
+    .btn-whats:hover { background: #1eb854; }
+
+    .btn-danger { background: #b91c1c; color: #fff; padding: 12px; border: none; border-radius: 6px; cursor: pointer; width: 100%; font-weight: bold; margin-top: 15px; }
+    .btn-danger:hover { background: #991b1b; }
+    .empty { color: #737373; text-align: center; padding: 30px 0; font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header-painel">
+      <h1>Agenda de Agendamentos</h1>
+    </div>
+
+    <div id="listaAgendamentos"></div>
+    
+    <button class="btn-danger" onclick="limparTudo()">Limpar Lista de Agendamentos</button>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', carregarAgendamentos);
+
+    function carregarAgendamentos() {
+      const listaDiv = document.getElementById('listaAgendamentos');
+      const agendamentos = JSON.parse(localStorage.getItem('agendamentos_barbearia')) || [];
+
+      if (agendamentos.length === 0) {
+        listaDiv.innerHTML = '<p class="empty">Nenhum agendamento marcado ainda.</p>';
+        return;
+      }
+
+      listaDiv.innerHTML = '';
+      
+      agendamentos.forEach((item) => {
+        const telLimpo = item.telefone ? item.telefone.replace(/\D/g, '') : '';
+        
+        // Trata a exibição da data se estiver no formato YYYY-MM-DD
+        let dataFormatada = item.data;
+        if (item.data && item.data.includes('-')) {
+          const partes = item.data.split('-');
+          if (partes.length === 3) {
+            dataFormatada = `${partes[2]}/${partes[1]}/${partes[0]}`;
+          }
+        }
+        
+        listaDiv.innerHTML += `
+          <div class="card-agendamento">
+            <div class="info-linha">
+              <span class="label">Cliente:</span>
+              <span class="valor-destaque">${item.cliente || 'Não informado'}</span>
+            </div>
+            
+            <div class="info-linha">
+              <span class="label">Serviço:</span>
+              <span class="valor">${item.servico || 'Não informado'}</span>
+            </div>
+
+            <div class="info-linha">
+              <span class="label">Barbeiro:</span>
+              <span class="valor">${item.barbeiro || 'Não informado'}</span>
+            </div>
+
+            <div class="info-linha">
+              <span class="label">Data e Hora:</span>
+              <span class="valor">${dataFormatada || ''} às ${item.hora || ''}</span>
+            </div>
+
+            ${telLimpo ? `
+              <a class="btn-whats" href="https://wa.me/55${telLimpo}?text=Olá%20${encodeURIComponent(item.cliente)},%20confirmado%20seu%20horário%20para%20${encodeURIComponent(dataFormatada)}%20às%20${encodeURIComponent(item.hora)}!" target="_blank">
+                📱 Abrir no WhatsApp
+              </a>
+            ` : ''}
+          </div>
+        `;
+      });
+    }
+
+    function limparTudo() {
+      if (confirm('Deseja apagar todos os agendamentos registrados?')) {
+        localStorage.removeItem('agendamentos_barbearia');
+        carregarAgendamentos();
+      }
+    }
+  </script>
+</body>
+</html>

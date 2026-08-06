@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Black Beard — Barbearia</title>
+  <meta name="description" content="Barbearia moderna com agendamento online.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <a class="logo" href="#inicio"><span>BLACK</span> BEARD</a>
+    <nav>
+      <a href="#servicos">Serviços</a>
+      <a href="#barbeiros">Barbeiros</a>
+      <a href="#sobre">Sobre</a>
+      <a href="#contato">Contato</a>
+      <a class="nav-btn" href="#agendar">Agendar</a>
+    </nav>
+    <button class="menu" onclick="document.querySelector('nav').classList.toggle('open')">☰</button>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="hero-content">
+        <p class="eyebrow">BARBEARIA • ESTILO • PERSONALIDADE</p>
+        <h1>Seu estilo.<br><em>Sua marca.</em></h1>
+        <p class="hero-text">Cortes precisos, barba impecável e uma experiência feita para você.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#agendar">Agendar horário</a>
+          <a class="btn ghost" href="#servicos">Ver serviços</a>
+        </div>
+        <div class="stats">
+          <div><strong>5.0</strong><span>★★★★★</span></div>
+          <div><strong>+2 mil</strong><span>clientes</span></div>
+          <div><strong>8 anos</strong><span>de experiência</span></div>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="portrait"></div>
+        <div class="floating">
+          <span>✦</span>
+          <div><b>BLACK BEARD</b><small>Estilo que representa você</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="servicos">
+      <div class="section-head">
+        <div><p class="eyebrow">NOSSOS SERVIÇOS</p><h2>Feito no detalhe.</h2></div>
+        <p>Escolha seu serviço e deixe o resto com a gente.</p>
+      </div>
+      <div id="serviceGrid" class="service-grid"></div>
+    </section>
+
+    <section class="section dark" id="barbeiros">
+      <div class="section-head">
+        <div><p class="eyebrow">NOSSO TIME</p><h2>Profissionais que entendem de estilo.</h2></div>
+      </div>
+      <div id="barberGrid" class="barber-grid"></div>
+    </section>
+
+    <section class="section booking" id="agendar">
+      <div class="booking-copy">
+        <p class="eyebrow">AGENDAMENTO ONLINE</p>
+        <h2>Reserve seu horário em poucos cliques.</h2>
+        <p>Escolha o serviço, barbeiro, data e horário. Seu atendimento fica reservado na hora.</p>
+      </div>
+
+      <form id="bookingForm" class="booking-form">
+        <div class="form-row">
+          <label>Seu nome<input name="name" required placeholder="Digite seu nome"></label>
+          <label>WhatsApp<input name="phone" required placeholder="(00) 00000-0000"></label>
+        </div>
+        <div class="form-row">
+          <label>Serviço<select name="serviceId" id="serviceSelect" required></select></label>
+          <label>Barbeiro<select name="barberId" id="barberSelect" required></select></label>
+        </div>
+        <div class="form-row">
+          <label>Data<input type="date" name="date" id="dateInput" required></label>
+          <label>Horário<select name="time" id="timeSelect" required></select></label>
+        </div>
+        <button class="btn primary full" type="submit">Confirmar agendamento</button>
+        <p id="formMessage" class="form-message"></p>
+      </form>
+    </section>
+
+    <section class="about section" id="sobre">
+      <div>
+        <p class="eyebrow">SOBRE A BLACK BEARD</p>
+        <h2>Mais que um corte.<br>Uma experiência.</h2>
+      </div>
+      <p>Um espaço criado para quem valoriza estilo, atendimento e aquele momento para cuidar de si. Ambiente moderno, profissionais experientes e atenção em cada detalhe.</p>
+    </section>
+  </main>
+
+  <footer id="contato">
+    <div><a class="logo"><span>BLACK</span> BEARD</a><p>Seu estilo começa aqui.</p></div>
+    <div><b>Contato</b><p>📍 Rua Principal, 100 — Centro</p><p>📱 (41) 99999-9999</p></div>
+    <div><b>Horários</b><p>Seg–Sex: 09h às 19h</p><p>Sábado: 09h às 17h</p></div>
+  </footer>
+
+  <div id="successModal" class="modal">
+    <div class="modal-box">
+      <div class="check">✓</div>
+      <h2>Horário reservado!</h2>
+      <p id="successText"></p>
+      <button class="btn primary" onclick="closeModal()">Perfeito</button>
+    </div>
+  </div>
+
+ <script src="script.js"></script>
+  <script>
+  document.getElementById('bookingForm').addEventListener('submit', function(e) {
+    e.preventDefault(); // Impede a página de recarregar
+    
+    // Captura exatamente o que o cliente preencheu
+    const novoAgendamento = {
+      cliente: this.elements['name'].value,
+      telefone: this.elements['phone'].value,
+      servico: this.elements['serviceId'].options[this.elements['serviceId'].selectedIndex]?.text || this.elements['serviceId'].value,
+      barbeiro: this.elements['barberId'].options[this.elements['barberId'].selectedIndex]?.text || this.elements['barberId'].value,
+      data: this.elements['date'].value,
+      hora: this.elements['time'].value
+    };
+
+    // Salva na memória do navegador para o painel.html ler
+    const agendamentos = JSON.parse(localStorage.getItem('agendamentos_barbearia')) || [];
+    agendamentos.push(novoAgendamento);
+    localStorage.setItem('agendamentos_barbearia', JSON.stringify(agendamentos));
+
+    // Exibe a mensagem de sucesso
+    const modal = document.getElementById('successModal');
+    const successText = document.getElementById('successText');
+    if (modal && successText) {
+      successText.innerText = `Agendado para ${novoAgendamento.data} às ${novoAgendamento.hora} com ${novoAgendamento.barbeiro}.`;
+      modal.classList.add('open');
+    } else {
+      alert('Agendamento realizado com sucesso!');
+    }
+
+    this.reset(); // Limpa o formulário
+  });
+  </script>
+</body>
+</html>
